@@ -58,7 +58,6 @@ if(FT_BUILD_ANDROID_APK OR CMAKE_ANDROID_NDK)
         log
         m
         dl
-        pthread
     )
 else()
     target_link_libraries(ft_core PUBLIC m dl pthread)
