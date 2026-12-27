@@ -24,6 +24,7 @@ FT_HOOK_VAS: set[int] = {
     0x00407D60,  # ldwGameWindowImpl::DrawImage (suppress idle software hand cursor on touch when ret==0x4086FB)
     0x0040B9F0,  # ldwTextControlImpl::StartEdit (click-to-edit -> activate Android IME)
     0x0040BA30,  # ldwTextControlImpl::EndEdit (dismiss Android IME)
+    0x0040BC40,  # ldwTextControl::SetText (append native bottom-left credit to Main Menu Version 1.6.2)
     0x0040BCC0,  # ldwTextControl::StartEdit (inlined programmatic StartEdit -> activate Android IME)
     0x0040BD00,  # ldwTextControl::EndEdit (inlined programmatic EndEdit -> dismiss Android IME)
     0x0040C0B0,  # ldwTextControlImpl::HandleMessage (dismiss Android IME on focus loss 0x0A)

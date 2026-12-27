@@ -20,6 +20,8 @@
 #define VA_DRAW_CURSOR_RET      0x004086FBu // return address inside ldwGameWindowImpl::EndFrame cursor blit
 #define VA_TEXT_START_EDIT      0x0040B9F0u
 #define VA_TEXT_END_EDIT        0x0040BA30u
+#define VA_TEXT_SET_TEXT        0x0040BC40u
+#define VA_MAINMENU_VER_RET     0x0041C785u // return address in ftMainMenuSceneImpl setting "Version 1.6.2"
 #define VA_TEXT_WRAP_START_EDIT 0x0040BCC0u
 #define VA_TEXT_WRAP_END_EDIT   0x0040BD00u
 #define VA_TEXT_HANDLE_MSG      0x0040C0B0u
@@ -220,6 +222,22 @@ bool recomp_cheat_hook(CpuContext* ctx, uint32_t va, void (*orig)(CpuContext*)) 
             (void)pop32(ctx);
             ctx->esp += 12u;
             return true;
+        }
+        orig(ctx);
+        return true;
+    }
+
+    if (va == VA_TEXT_SET_TEXT) {
+        if (mem_rd32(m, ctx->esp) == VA_MAINMENU_VER_RET) {
+            static const char kVerCredit[] = "Version 1.6.2 - xnote12";
+            uint32_t str_va = ft_heap_alloc(p, (uint32_t)sizeof(kVerCredit), false);
+            if (str_va) {
+                memcpy(m + str_va, kVerCredit, sizeof(kVerCredit));
+                mem_wr32(m, ctx->esp + 4u, str_va);
+                orig(ctx);
+                ft_heap_free(p, str_va);
+                return true;
+            }
         }
         orig(ctx);
         return true;

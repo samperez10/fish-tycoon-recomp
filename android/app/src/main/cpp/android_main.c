@@ -481,20 +481,6 @@ Java_com_fishtycoon_recomp_MainActivity_nativeMapTouch(JNIEnv* env, jobject thiz
     return ((gx & 0xFFFF) << 16) | (gy & 0xFFFF);
 }
 
-JNIEXPORT jboolean JNICALL
-Java_com_fishtycoon_recomp_MainActivity_nativeGetViewportRect(JNIEnv* env, jobject thiz, jlong sid, jintArray out_rect) {
-    (void)thiz;
-    FTAndroidSession* s = get_sess(sid);
-    if (!s || !out_rect || s->vp_w <= 0 || s->vp_h <= 0 || s->surf_h <= 0) return JNI_FALSE;
-    jint vals[4];
-    vals[0] = s->vp_x;
-    vals[1] = s->surf_h - (s->vp_y + s->vp_h);
-    vals[2] = s->vp_x + s->vp_w;
-    vals[3] = s->surf_h - s->vp_y;
-    (*env)->SetIntArrayRegion(env, out_rect, 0, 4, vals);
-    return JNI_TRUE;
-}
-
 JNIEXPORT void JNICALL
 Java_com_fishtycoon_recomp_MainActivity_nativeSendMouseMove(JNIEnv* env, jobject thiz, jlong sid, jint gx, jint gy) {
     (void)env; (void)thiz;
