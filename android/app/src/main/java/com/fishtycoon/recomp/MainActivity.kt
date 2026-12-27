@@ -43,7 +43,6 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         private const val PREFS = "ft_recomp_prefs"
         private const val KEY_ASPECT_FILL = "aspect_fill"
         private const val KEY_MUTED = "muted"
-        private const val KEY_HIDE_CURSOR = "hide_cursor"
         private const val KEY_CHEATS_ENABLED = "cheats_enabled"
 
         private const val BTN_LEFT = 1
@@ -78,8 +77,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         surfW: Int,
         surfH: Int,
         aspectFill: Boolean,
-        muted: Boolean,
-        hideCursor: Boolean
+        muted: Boolean
     ): Long
     private external fun nativeSurfaceCreated(sid: Long, surface: Surface, w: Int, h: Int)
     private external fun nativeSurfaceChanged(sid: Long, w: Int, h: Int)
@@ -88,8 +86,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private external fun nativeSetDisplayOptions(
         sid: Long,
         aspectFill: Boolean,
-        muted: Boolean,
-        hideCursor: Boolean
+        muted: Boolean
     )
     private external fun nativeSetImeInset(sid: Long, imePx: Int)
     private external fun nativeMapTouch(sid: Long, sx: Float, sy: Float): Int
@@ -102,7 +99,6 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private external fun nativeSetCheatsEnabled(sid: Long, enabled: Boolean)
     private external fun nativeSetCheatFlag(sid: Long, flag: Int, on: Boolean)
     private external fun nativeTriggerCheatAction(sid: Long, actionBit: Int)
-    private external fun nativeTriggerSave(sid: Long)
     private external fun nativeRequestQuit(sid: Long)
     private external fun nativeShutdown()
 
@@ -124,7 +120,6 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
     private var aspectFill = false
     private var muted = false
-    private var hideCursor = true
     private var cheatsEnabled = false
     private var freezeNeeds = false
     private var turboSpeed = false
@@ -139,7 +134,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
                     gameStarted = false
                     pollingActive = false
                     if (!err.isNullOrBlank()) {
-                        AlertDialog.Builder(this@MainActivity)
+                        AlertDialog.Builder(this@MainActivity, android.R.style.Theme_Material_Dialog_Alert)
                             .setTitle("Fish Tycoon Error")
                             .setMessage(err)
                             .setPositiveButton("Close") { _, _ -> finish() }
@@ -177,11 +172,10 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         val prefs = getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         aspectFill = prefs.getBoolean(KEY_ASPECT_FILL, false)
         muted = prefs.getBoolean(KEY_MUTED, false)
-        hideCursor = prefs.getBoolean(KEY_HIDE_CURSOR, true)
         cheatsEnabled = prefs.getBoolean(KEY_CHEATS_ENABLED, false)
 
         if (!nativeLoaded) {
-            AlertDialog.Builder(this)
+            AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
                 .setTitle("Fish Tycoon Native Library Error")
                 .setMessage("Failed to load libfishtycoon.so:\n${nativeLoadError ?: "unknown error"}")
                 .setCancelable(false)
@@ -235,12 +229,6 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
                 pushDisplayOptions()
             }
 
-            override fun onToggleHideCursor(hidden: Boolean) {
-                this@MainActivity.hideCursor = hidden
-                savePrefs()
-                pushDisplayOptions()
-            }
-
             override fun onToggleCheatsEnabled(enabled: Boolean) {
                 cheatsEnabled = enabled
                 if (!enabled) {
@@ -289,13 +277,6 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
                 }
             }
 
-            override fun onSaveNow() {
-                if (sessionId != 0L) {
-                    nativeTriggerSave(sessionId)
-                    showToast("Aquarium saved")
-                }
-            }
-
             override fun onSendEscape() {
                 if (sessionId != 0L) pulseKey(SDLK_ESCAPE, 27)
             }
@@ -312,7 +293,6 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
                 FtQuickMenuOverlay.State(
                     aspectFill = aspectFill,
                     muted = muted,
-                    hideCursor = hideCursor,
                     cheatsEnabled = cheatsEnabled,
                     freezeNeeds = freezeNeeds,
                     turboSpeed = turboSpeed
@@ -474,15 +454,16 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
     private fun showExitPrompt() {
         if (exitDialog?.isShowing == true) return
-        exitDialog = AlertDialog.Builder(this)
+        exitDialog = AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
             .setTitle("Exit Fish Tycoon?")
             .setMessage("Your tanks and fish will be saved automatically.")
             .setPositiveButton("Exit") { _, _ ->
                 if (sessionId != 0L) nativeRequestQuit(sessionId)
                 finish()
             }
-            .setNegativeButton("Stay") { _, _ -> applyImmersiveMode() }
+            .setNegativeButton("Cancel") { _, _ -> applyImmersiveMode() }
             .setOnCancelListener { applyImmersiveMode() }
+            .setOnDismissListener { applyImmersiveMode() }
             .show()
     }
 
@@ -494,14 +475,13 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putBoolean(KEY_ASPECT_FILL, aspectFill)
             .putBoolean(KEY_MUTED, muted)
-            .putBoolean(KEY_HIDE_CURSOR, hideCursor)
             .putBoolean(KEY_CHEATS_ENABLED, cheatsEnabled)
             .apply()
     }
 
     private fun pushDisplayOptions() {
         if (sessionId != 0L) {
-            nativeSetDisplayOptions(sessionId, aspectFill, muted, hideCursor)
+            nativeSetDisplayOptions(sessionId, aspectFill, muted)
         }
     }
 
@@ -537,8 +517,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
                 w,
                 h,
                 aspectFill,
-                muted,
-                hideCursor
+                muted
             )
             if (sessionId != 0L) {
                 gameStarted = true

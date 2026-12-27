@@ -16,6 +16,8 @@
 #define VA_GAMESTATE_SAVE_CUR   0x004190C0u // ftGameState::SaveCurrentGame() (verified at 0x417d9a)
 
 #define VA_DIALOG_DOMODAL       0x00401D00u
+#define VA_DRAW_IMAGE           0x00407D60u
+#define VA_DRAW_CURSOR_RET      0x004086FBu // return address inside ldwGameWindowImpl::EndFrame cursor blit
 #define VA_TEXT_START_EDIT      0x0040B9F0u
 #define VA_TEXT_END_EDIT        0x0040BA30u
 #define VA_TEXT_WRAP_START_EDIT 0x0040BCC0u
@@ -209,6 +211,19 @@ static void ime_notify_end(FTProcess* p, uint32_t impl) {
 bool recomp_cheat_hook(CpuContext* ctx, uint32_t va, void (*orig)(CpuContext*)) {
     FTProcess* p = (FTProcess*)ctx;
     uint8_t* m = ctx->mem;
+
+    if (va == VA_DRAW_IMAGE) {
+        if (p->hide_idle_cursor &&
+            mem_rd32(m, ctx->esp) == VA_DRAW_CURSOR_RET &&
+            p->mouse_buttons == 0 && !p->is_dragging) {
+            // __thiscall void ldwGameWindowImpl::DrawImage(ldwImage*, int, int) -> ret 0x0C
+            (void)pop32(ctx);
+            ctx->esp += 12u;
+            return true;
+        }
+        orig(ctx);
+        return true;
+    }
 
     if (va == VA_TEXT_START_EDIT) {
         uint32_t impl = ctx->ecx;

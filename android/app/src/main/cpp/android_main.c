@@ -27,7 +27,6 @@ typedef struct {
     bool paused;
     bool aspect_fill;
     bool muted;
-    bool hide_cursor;
     int32_t ime_inset_px;
 
     char save_dir[512];
@@ -327,7 +326,7 @@ Java_com_fishtycoon_recomp_MainActivity_nativeStartGame(
     JNIEnv* env, jobject thiz,
     jobject asset_mgr, jstring j_save_dir,
     jobject surface, jint surf_w, jint surf_h,
-    jboolean aspect_fill, jboolean muted, jboolean hide_cursor
+    jboolean aspect_fill, jboolean muted
 ) {
     (void)thiz;
     pthread_mutex_lock(&g_sess_lock);
@@ -355,7 +354,6 @@ Java_com_fishtycoon_recomp_MainActivity_nativeStartGame(
     s->asset_mgr = AAssetManager_fromJava(env, s->asset_mgr_global);
     s->aspect_fill = aspect_fill;
     s->muted = muted;
-    s->hide_cursor = hide_cursor;
     s->surf_w = surf_w;
     s->surf_h = surf_h;
     s->running = true;
@@ -368,7 +366,8 @@ Java_com_fishtycoon_recomp_MainActivity_nativeStartGame(
     s->fb_upload = (uint32_t*)calloc((size_t)FT_SCREEN_W * FT_SCREEN_H, sizeof(uint32_t));
 
     ft_process_init(&s->proc, s->arena, "", s->save_dir, s->asset_mgr);
-    s->proc.hide_idle_cursor = hide_cursor;
+    // On touch devices, hide the floating idle open-hand cursor automatically when no finger is down/dragging
+    s->proc.hide_idle_cursor = true;
     ft_set_muted(&s->proc, muted);
     s->proc.on_present = on_game_present;
     s->proc.on_error = on_game_error;
@@ -444,15 +443,13 @@ Java_com_fishtycoon_recomp_MainActivity_nativeSetPaused(JNIEnv* env, jobject thi
 
 JNIEXPORT void JNICALL
 Java_com_fishtycoon_recomp_MainActivity_nativeSetDisplayOptions(
-    JNIEnv* env, jobject thiz, jlong sid, jboolean aspect_fill, jboolean muted, jboolean hide_cursor
+    JNIEnv* env, jobject thiz, jlong sid, jboolean aspect_fill, jboolean muted
 ) {
     (void)env; (void)thiz;
     FTAndroidSession* s = get_sess(sid);
     if (!s) return;
     s->aspect_fill = aspect_fill;
     s->muted = muted;
-    s->hide_cursor = hide_cursor;
-    s->proc.hide_idle_cursor = hide_cursor;
     ft_set_muted(&s->proc, muted);
     signal_render(s, true);
 }
@@ -546,13 +543,6 @@ Java_com_fishtycoon_recomp_MainActivity_nativeTriggerCheatAction(JNIEnv* env, jo
     (void)env; (void)thiz;
     FTAndroidSession* s = get_sess(sid);
     if (s) ft_trigger_cheat_action(&s->proc, (uint32_t)action_bit);
-}
-
-JNIEXPORT void JNICALL
-Java_com_fishtycoon_recomp_MainActivity_nativeTriggerSave(JNIEnv* env, jobject thiz, jlong sid) {
-    (void)env; (void)thiz;
-    FTAndroidSession* s = get_sess(sid);
-    if (s) ft_request_autosave(&s->proc);
 }
 
 JNIEXPORT void JNICALL

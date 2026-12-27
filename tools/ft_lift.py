@@ -21,6 +21,7 @@ FT_NUM_TUS = 4
 # Runtime observation & gated-cheat hooks intercepted by runtime/ft_hooks.c (recomp_cheat_hook)
 FT_HOOK_VAS: set[int] = {
     0x00401D00,  # ldwDialog::DoModal (track modal dialog nesting depth)
+    0x00407D60,  # ldwGameWindowImpl::DrawImage (suppress idle software hand cursor on touch when ret==0x4086FB)
     0x0040B9F0,  # ldwTextControlImpl::StartEdit (click-to-edit -> activate Android IME)
     0x0040BA30,  # ldwTextControlImpl::EndEdit (dismiss Android IME)
     0x0040BCC0,  # ldwTextControl::StartEdit (inlined programmatic StartEdit -> activate Android IME)

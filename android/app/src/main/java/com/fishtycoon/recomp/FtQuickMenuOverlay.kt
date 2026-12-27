@@ -37,7 +37,6 @@ class FtQuickMenuOverlay(
     interface Callbacks {
         fun onToggleAspectFill(aspectFill: Boolean)
         fun onToggleMuted(muted: Boolean)
-        fun onToggleHideCursor(hidden: Boolean)
         fun onToggleCheatsEnabled(enabled: Boolean)
         fun onToggleFreezeNeeds(enabled: Boolean)
         fun onToggleTurboSpeed(enabled: Boolean)
@@ -45,7 +44,6 @@ class FtQuickMenuOverlay(
         fun onCheatFeedHeal()
         fun onCheatGrowAdult()
         fun onCheatFinishResearch()
-        fun onSaveNow()
         fun onSendEscape()
         fun onRequestExit()
         fun onMenuDismissed()
@@ -54,7 +52,6 @@ class FtQuickMenuOverlay(
     data class State(
         val aspectFill: Boolean = false,
         val muted: Boolean = false,
-        val hideCursor: Boolean = true,
         val cheatsEnabled: Boolean = false,
         val freezeNeeds: Boolean = false,
         val turboSpeed: Boolean = false
@@ -98,7 +95,6 @@ class FtQuickMenuOverlay(
 
     private val rowDisplayMode: ToggleRow
     private val rowMuteAudio: ToggleRow
-    private val rowHideCursor: ToggleRow
     private val rowEnableCheats: ToggleRow
     private val cheatsSection: LinearLayout
     private val rowFreezeNeeds: ToggleRow
@@ -212,11 +208,6 @@ class FtQuickMenuOverlay(
             updateState(state.copy(muted = next))
             callbacks.onToggleMuted(next)
         }
-        rowHideCursor = ToggleRow("Idle Cursor", "HIDDEN", "SHOWN", Tokens.ACCENT_GOLD) {
-            val next = !state.hideCursor
-            updateState(state.copy(hideCursor = next))
-            callbacks.onToggleHideCursor(next)
-        }
         rowEnableCheats = ToggleRow("Cheats", "ON", "OFF", Tokens.ACCENT_AQUA) {
             val next = !state.cheatsEnabled
             val updated = if (next) {
@@ -230,7 +221,6 @@ class FtQuickMenuOverlay(
 
         content.addView(rowDisplayMode.view, rowLp())
         content.addView(rowMuteAudio.view, rowLp())
-        content.addView(rowHideCursor.view, rowLp())
         content.addView(rowEnableCheats.view, rowLp())
 
         // Gated Cheats Section — completely hidden unless Enable Cheats is ON!
@@ -286,10 +276,6 @@ class FtQuickMenuOverlay(
             setPadding(dp(4), dp(8), dp(4), dp(6))
         }
         content.addView(actionsHeader)
-        content.addView(createActionRow("Save Now", "SAVE") {
-            callbacks.onSaveNow()
-            close()
-        }, rowLp())
         content.addView(createActionRow("Back / Menu", "ESC") {
             callbacks.onSendEscape()
             close()
@@ -336,7 +322,6 @@ class FtQuickMenuOverlay(
         state = newState
         rowDisplayMode.setChecked(state.aspectFill)
         rowMuteAudio.setChecked(state.muted)
-        rowHideCursor.setChecked(state.hideCursor)
         rowEnableCheats.setChecked(state.cheatsEnabled)
         cheatsSection.visibility = if (state.cheatsEnabled) View.VISIBLE else View.GONE
         rowFreezeNeeds.setChecked(state.freezeNeeds)
