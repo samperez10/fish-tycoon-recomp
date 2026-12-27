@@ -1,0 +1,42 @@
+name: Fish Tycoon Host Lift & Tests
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'README.md'
+      - 'docs/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ninja-build cmake p7zip-full
+          pip install pefile capstone
+      - name: Download and extract Fish Tycoon Windows installer from release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p inputs/ft_raw inputs/ft
+          gh release download assets-ft -p "*.exe" -D inputs/ft_raw
+          7z x -y -oinputs/ft inputs/ft_raw/FishTycoonSetup.exe >/dev/null
+          rm -rf inputs/ft_raw
+          ls -la inputs/ft
+      - name: Lift Fish Tycoon.exe
+        run: |
+          python3 tools/ft_lift.py inputs/ft -o generated
+      - name: Build host runner and run CTest suite
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DFT_ASSETS="$PWD/inputs/ft"
+          cmake --build build -j4
+          ctest --test-dir build --output-on-failure -V
