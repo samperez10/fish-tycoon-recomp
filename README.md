@@ -1,19 +1,44 @@
-# Fish Tycoon for Android (`fish-tycoon-recomp`)
+# Fish Tycoon for Android
 
-Native **Android ARM64 (`arm64-v8a`)** static recompilation port of **Fish Tycoon** (Windows Retail v1.6.2, Last Day of Work) — running offline with zero emulators, full retail unlocked content, authentic `TANKED.XM` tracker music & WAV SFX, real-time offline aquarium progression, direct 1:1 touch drag-and-drop, automatic hook-driven Android IME support, and a right-edge Quick Menu with gated cheats.
+Native **Android ARM64** port of **Fish Tycoon**, built for smooth touch play with full retail content, original soundtrack and sound effects, real-time offline aquarium progression, automatic keyboard support, and a right-edge Quick Menu.
 
-> No copyrighted game binaries, artwork, or audio are committed to this repository. Retail files are extracted from `FishTycoonSetup.exe` at build time.
+> **[Download Latest Android APK (`arm64-v8a`)](https://github.com/samperez10/fish-tycoon-recomp/releases/tag/latest-apk)**
+
+---
+
+## Sneak Peek
+
+| Main Menu | Aquarium Gameplay |
+| :---: | :---: |
+| <img src="docs/screenshots/main_menu.png" alt="Fish Tycoon Android Main Menu" height="240" /> | <img src="docs/screenshots/main_tank.png" alt="Fish Tycoon Android Aquarium Gameplay" height="240" /> |
+
+---
 
 ## Features
 
-- **Full Retail Unlocked Content:** All 400+ fish species, all 3 tanks + Isolation Tank, Supply Shop, Sell Shop, Species/Pedigree keypad, Trophy Case, Research tracks, and all 7 Magic Fish of Isola.
-- **Native Graphics & Authentic Audio:** Crisp `800×600` OpenGL ES 2.0 rendering (`FIT 4:3` or `FILL`), real-time `TANKED.XM` tracker synthesis via `jar_xm`, and multi-channel WAV SFX via `miniaudio`.
-- **Direct Touch & Automatic Android IME:**
-  - Drag-and-drop fish (breed, transfer tanks, isolate, trash), tools (food, meds, chemicals, eggs), and ornaments directly with one finger.
-  - Native Android soft keyboard opens automatically on editable player profile fields (`Change Player`, `Create Nickname`) with live viewport panning so fields stay visible above the keyboard.
-  - Built-in Species numeric keypad (`species_keypad.png`) works natively with finger taps.
-  - Android Back maps to `ESC` across dialogs, subscenes, screensaver mode, and tanks, prompting to exit on the Main Menu.
-- **Quick Menu & Gated Cheats:**
-  - Right-edge auto-fading handle for `FIT / FILL` display mode, Audio Mute, Idle Cursor toggle, **Save Now**, `Back / Menu (ESC)`, and Exit.
-  - Master **Cheats** toggle (default **OFF**): cheats remain completely hidden until enabled, unlocking **Freeze Hunger & Sick**, **Turbo Time (5x)**, **Add +$10,000 Cash**, **Feed & Heal All Fish**, **Grow All Fish to Adult**, and **Finish Active Research**.
-- **Real-Time Offline Persistence:** Saves automatically on pause/exit and progresses fish growth & hunger naturally using wall-clock time.
+- **Full Retail Content:** All 400+ fish species, 3 aquariums plus the Isolation Tank, Supply & Sell Shops, Species Guide, Trophy Case, Research upgrades, and all 7 Magic Fish of Isola.
+- **Original Visuals & Audio:** Crisp `800×600` graphics with `FIT 4:3` / `FILL` display modes, authentic soundtrack, and full aquarium sound effects.
+- **Touch Controls & Smart Keyboard:** Direct one-finger drag-and-drop for fish, food, medicine, and ornaments, automatic Android soft keyboard on profile name fields, and clean idle cursor auto-hiding.
+- **Quick Menu & Optional Cheats:** Right-edge drawer for `FIT / FILL` display mode, instant audio mute, `Back / Menu (ESC)`, Exit, and an opt-in **Cheats** toggle (off and hidden by default).
+- **Real-Time Offline Saves:** Tanks, fish, and cash save automatically on pause and exit, with real-time fish growth continuing naturally between sessions.
+
+---
+
+## Controls
+
+### Menus & Shops
+- **Tap** to select buttons, supplies, fish listings, and the Species keypad (soft keyboard opens automatically on editable name fields).
+- **Android Back** closes dialogs, returns from shops/screensaver, or prompts to exit on the Main Menu.
+
+### Aquarium
+- **Tap & Drag** fish to breed, move between tanks, place in the Isolation Tank, or sell.
+- **Tap & Drag** tools (food, medicine, growth chemicals, eggs) onto the tank to use them.
+- **Swipe / Tap Right Edge (`‹`)** to open the Quick Menu for display scaling, mute, optional cheats, or exit.
+
+---
+
+## Download & Install
+
+1. Download **`fish-tycoon-arm64.apk`** from the [latest release](https://github.com/samperez10/fish-tycoon-recomp/releases/tag/latest-apk).
+2. Install on any **Android ARM64 (`arm64-v8a`)** device (Android 8.0+).
+3. Launch and play — no extra files or emulators required.

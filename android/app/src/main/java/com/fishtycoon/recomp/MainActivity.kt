@@ -90,6 +90,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     )
     private external fun nativeSetImeInset(sid: Long, imePx: Int)
     private external fun nativeMapTouch(sid: Long, sx: Float, sy: Float): Int
+    private external fun nativeGetViewportRect(sid: Long, outRect: IntArray): Boolean
     private external fun nativeSendMouseMove(sid: Long, gx: Int, gy: Int)
     private external fun nativeSendMouseButton(sid: Long, btn: Int, down: Boolean, gx: Int, gy: Int)
     private external fun nativeSendKey(sid: Long, sdlSym: Int, down: Boolean, unicode: Int)
@@ -104,8 +105,10 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
     private lateinit var rootFrame: FrameLayout
     private lateinit var surfaceView: GameSurfaceView
+    private lateinit var menuCreditView: FtMenuCreditView
     private lateinit var quickMenu: FtQuickMenuOverlay
     private lateinit var saveDir: File
+    private val vpRectBuf = IntArray(4)
 
     private val uiHandler = Handler(Looper.getMainLooper())
     private var sessionId = 0L
@@ -146,6 +149,10 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
                     return
                 }
                 onMainMenu = (mask and STATE_ON_MAIN_MENU) != 0
+                if (nativeGetViewportRect(sessionId, vpRectBuf)) {
+                    menuCreditView.setViewportRect(vpRectBuf[0], vpRectBuf[1], vpRectBuf[2], vpRectBuf[3])
+                }
+                menuCreditView.setMenuVisible(onMainMenu)
                 val wantIme = (mask and STATE_IME_VISIBLE) != 0
                 val wantNumeric = (mask and STATE_IME_NUMERIC) != 0
                 if (wantIme != imeActive || (wantIme && wantNumeric != imeNumeric)) {
@@ -304,7 +311,9 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.MATCH_PARENT
         )
+        menuCreditView = FtMenuCreditView(this)
         rootFrame.addView(surfaceView, match)
+        rootFrame.addView(menuCreditView, match)
         rootFrame.addView(quickMenu, match)
 
         // Feed live soft-keyboard height into GLES2 renderer so text fields pan cleanly above IME
